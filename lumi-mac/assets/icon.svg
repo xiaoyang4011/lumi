@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="1024" height="1024">
+<defs>
+<linearGradient id="g0" gradientUnits="userSpaceOnUse" x1="50" y1="16" x2="50" y2="84"><stop stop-color="#53B9FF"/><stop offset="1" stop-color="#071EA9"/></linearGradient>
+<linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="50" y1="16" x2="50" y2="84"><stop stop-color="#0EA7FF"/><stop offset="1" stop-color="#0B219D"/></linearGradient>
+<linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="50" y1="16" x2="50" y2="84"><stop stop-color="#8BDCFF"/><stop offset="1" stop-color="#155DFD"/></linearGradient>
+<linearGradient id="g3" gradientUnits="userSpaceOnUse" x1="50" y1="16" x2="50" y2="84"><stop stop-color="#7AE6FF"/><stop offset="1" stop-color="#1954FF"/></linearGradient>
+<linearGradient id="g4" gradientUnits="userSpaceOnUse" x1="50" y1="16" x2="50" y2="84"><stop stop-color="#63CCFF"/><stop offset="1" stop-color="#1846F9"/></linearGradient>
+</defs>
+<path fill="#FFFFFF" fill-rule="evenodd" d="M44,0 H148 Q192,0 192,44 V148 Q192,192 148,192 H44 Q0,192 0,148 V44 Q0,0 44,0 Z"/>
+<g transform="translate(21.5 21.5) scale(1.49 1.49)">
+<path fill="none" stroke="url(#g0)" stroke-linecap="round" stroke-width="14" d="M25,33 L40,78"/>
+<path fill="none" stroke="url(#g1)" stroke-linecap="round" stroke-width="14" d="M60,22 L75,67"/>
+<path fill="none" stroke="url(#g2)" stroke-linecap="round" stroke-width="14" d="M11,62 L25,33"/>
+<path fill="none" stroke="url(#g3)" stroke-linecap="round" stroke-width="14" d="M40,78 L60,22"/>
+<path fill="none" stroke="url(#g4)" stroke-linecap="round" stroke-width="14" d="M75,67 L89,38"/>
+</g>
+</svg>

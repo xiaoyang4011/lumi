@@ -1,3 +1,11 @@
+## 变更与验证 / Changes and verification
+
+- 变更原因与用户影响 / Reason and user impact
+- 已运行的测试与未验证项 / Tests run and remaining gaps
+- [ ] 未包含真实会话、凭据、个人地址和本机配置 / No real conversations, credentials, personal addresses or local configuration
+
+仅机型 PR 填写下方内容。For code and documentation PRs, remove the section below.
+
 ## 设备与实测 / Hardware and checks
 
 请只写公开型号和通过、失败或未测。请勿上传日志、照片、录音、转写或标识信息。
@@ -16,4 +24,3 @@ Give public model names and pass, fail or untested only. Omit logs, photos, audi
 
 - [ ] 本 PR 只添加一份配置，未改动已有设备 / One new profile, no edits to existing devices
 - [ ] 本地校验通过 / Local checks passed
-- [ ] 没有私人信息和凭据 / No personal data or secrets

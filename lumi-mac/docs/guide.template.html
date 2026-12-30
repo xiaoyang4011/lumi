@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lumi · 电视与 Mac 接入手册</title>
+<style>
+:root{--ink:#142138;--muted:#52667f;--line:#e1e8f1;--blue:#1559cf;--bar:76px}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:white;font:16px/1.88 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #5da8ff;outline-offset:3px}
+button{font:inherit;font-weight:550;cursor:pointer;color:inherit;border:1px solid var(--line);border-radius:10px;background:white;padding:6px 15px}
+button:hover{border-color:#a1badf}
+header{position:sticky;top:0;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);z-index:2}
+.bar{height:var(--bar);max-width:1248px;padding:0 48px;margin:auto;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;letter-spacing:-.7px;font-size:24px;font-weight:700;color:var(--ink)}
+.brand img{width:38px;height:38px;border-radius:9px;box-shadow:0 2px 9px #002e651c}
+.brand span{font-size:14px;font-weight:500;letter-spacing:1px;color:var(--muted);border-left:1px solid var(--line);padding-left:15px;margin-left:6px}
+nav{display:flex;gap:2px;background:#f2f5f9;padding:4px;border-radius:14px}
+nav a,#print{font-size:14px}
+nav a{border-radius:10px;padding:5px 20px;font-weight:550;color:var(--muted)}
+nav a:hover,.brand:hover{text-decoration:none}
+nav a[aria-current]{color:var(--blue);background:white;box-shadow:0 2px 6px #00124412}
+#print{display:flex;gap:8px;align-items:center}
+main{max-width:1248px;margin:auto;padding:0 48px 64px}
+section{display:grid;grid-template-columns:228px minmax(0,1fr);gap:68px;align-items:start;padding-top:55px}
+section[hidden]{display:none}
+aside{position:sticky;top:calc(var(--bar) + 42px);max-height:calc(100vh - var(--bar) - 68px);overflow:auto;font-size:14px}
+aside p{font-size:12px;letter-spacing:2px;font-weight:650;margin:0 0 15px 12px;color:#718098}
+aside a{display:flex;align-items:baseline;gap:13px;padding:9px 12px;border-radius:10px;color:var(--muted);line-height:1.65;margin:3px 0}
+aside b{color:#7285a1;font:12px/1.5 ui-monospace,Menlo,monospace}
+aside a[aria-current],aside a:hover{background:#eff6ff;color:#114cbe;text-decoration:none}
+aside a[aria-current] b{color:var(--blue)}
+article{min-width:0;max-width:850px;overflow-wrap:anywhere}
+.eyebrow{font-size:13px;font-weight:600;color:var(--blue);letter-spacing:.4px}
+.eyebrow span{margin:0 6px}
+h1,h2,h3{line-height:1.35;letter-spacing:-.6px;text-wrap:balance}
+h1{font-size:clamp(32px,3.2vw,44px);letter-spacing:-1.5px;margin:9px 0 18px}
+h1+p{font-size:18px;line-height:1.8;color:#43556e}
+p{margin:1em 0}
+h2{display:flex;align-items:center;gap:14px;font-size:25px;padding-top:34px;margin:44px 0 19px;border-top:1px solid var(--line)}
+h2 i{font:550 14px ui-monospace,Menlo,monospace;letter-spacing:0;color:var(--blue);background:#edf5ff;padding:9px;border-radius:10px;min-width:34px;text-align:center}
+h3{font-size:20px;margin:28px 0 8px}
+ol,ul{padding-left:1.4em}li{padding-left:6px;margin:.75em 0}li::marker{color:var(--blue);font-weight:bold}
+strong{font-weight:650}
+[id]{scroll-margin-top:calc(var(--bar) + 16px)}article>span[id]{display:block}
+.callout,figure{margin:24px 0;border:1px solid #d4e7ff;border-radius:18px;background:linear-gradient(125deg,#f6faff,#edf5ff);padding:21px 25px}
+.cap{display:flex;align-items:center;justify-content:space-between;color:#154eaf;font-size:15px;font-weight:650}
+#copy{background:var(--blue);border-color:var(--blue);color:white;font-size:14px;padding:6px 14px}
+#copy:hover{background:#134bab}
+blockquote,blockquote p{margin:11px 0 0;font-size:15px;color:#2a4164}
+.flow{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:center}
+.flow>div{flex:1;background:white;border:1px solid #dfeafe;padding:15px 4px;border-radius:13px}
+.flow small{display:block;color:var(--muted);font-size:13px}
+.flow span{font-size:12px;color:var(--blue);min-width:52px}
+.flow b{display:block;font-size:27px;line-height:1.15}
+figcaption{font-size:14px;color:#324f75;margin-top:16px;text-align:center}
+table{width:100%;border:1px solid var(--line);border-spacing:0;border-radius:14px;overflow:hidden;margin:22px 0;font-size:14.5px;line-height:1.75}
+td,th{padding:13px 16px;text-align:left;vertical-align:top}td{border-top:1px solid var(--line)}
+th{background:#f6f8fb;color:#445b75;font-size:14px;font-weight:650}
+td:first-child{font-weight:550;min-width:91px;color:#193d67}
+td+td{border-left:1px solid #eff2f7}
+code{font: .91em/1.65 ui-monospace,Menlo,monospace;background:#eff3f8;border-radius:5px;padding:2px 4px;color:#244772}
+pre{white-space:pre-wrap;padding:20px 24px;color:#e8f1ff;background:#142542;border-radius:14px;font-size:15px;line-height:1.66;tab-size:4}
+pre code{background:none;color:inherit;padding:0}
+footer{margin-top:44px;border-top:1px solid var(--line);padding:20px 0;font-size:14px}
+@media(max-width:1020px){
+  section{grid-template-columns:190px minmax(0,1fr);gap:28px;padding-top:32px}
+  main,.bar{padding-left:26px;padding-right:26px}nav a{padding-inline:14px}
+  .brand span{display:none}td,th{padding:11px}
+}
+@media(max-width:820px){
+  section{display:block}aside{display:none}article{margin:auto}
+  .brand{font-size:21px}.brand img{width:33px;height:33px}
+  #print{padding:4px 8px}#print svg{display:none}
+}
+@media(max-width:620px){
+  :root{--bar:109px}body{font-size:15.5px}main,.bar{padding-inline:19px}
+  .bar{flex-wrap:wrap;padding-top:8px;padding-bottom:9px}.brand span{display:inline}
+  nav{order:3;width:100%;margin-top:6px}nav a{flex:1;text-align:center;padding:4px 0}
+  section{padding-top:26px}h1{margin-bottom:12px}h1+p{font-size:16px}
+  h2{font-size:21px;gap:10px;margin-top:30px;padding-top:26px}
+  .callout,figure{padding:15px 16px}pre{padding:15px;font-size:14px}
+  ol,ul{padding-left:1.2em}.flow{flex-direction:column;gap:5px}.flow>div{width:100%;padding:9px}
+  .flow span{display:flex;align-items:center;gap:9px}.flow b{transform:rotate(90deg);font-size:18px}
+  table,tbody,tr,td{display:block}thead{display:none}td,td+td{padding:9px 15px;border:0}
+  tr{padding-bottom:6px}td:first-child{background:#f0f5fc;font-weight:650;padding-block:12px}
+  tr+tr{border-top:1px solid var(--line)}td:not(:first-child)::before{content:attr(data-col);display:block;font-size:12px;font-weight:600;color:#657890}
+}
+@media print{
+  @page{margin:15mm}body{font-size:10pt}main{padding:0}
+  header,aside,#copy,footer{display:none}section,section[hidden]{display:block;break-before:page;padding:0}
+  section:first-child{break-before:auto}h1{font-size:24pt}h2{font-size:16pt;margin-top:22px;padding-top:15px}
+  h1,h2,h3{break-after:avoid}tr,figure,blockquote{break-inside:avoid}
+  article{max-width:none}h1+p,blockquote p{font-size:11pt}td,th{font-size:9pt;padding:7px}
+  pre{font-size:9pt;background:white;border:1px solid var(--line);color:var(--ink)}
+}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="#setup"><img alt="" src="data:image/svg+xml;base64,@@ICON@@">Lumi<span>接入手册</span></a>
+<nav aria-label="阅读身份">@@NAV@@</nav>
+<button id="print" type="button" aria-label="打印完整手册"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6Z"/></svg>打印</button>
+</div></header>
+<main>@@GUIDES@@</main>
+<script>
+const pages = [...document.querySelectorAll('section')];
+const tabLinks = [...document.querySelectorAll('nav a')];
+let active;
+function mark(link,on){
+  if(on) link.setAttribute('aria-current','location');
+  else link.removeAttribute('aria-current');
+}
+function progress(){
+  const offset = document.querySelector('header').getBoundingClientRect().bottom+92;
+  const headings = [...active.querySelectorAll('h2')];
+  const current = headings.filter(h=>h.getBoundingClientRect().top<=offset).pop() || headings[0];
+  active.querySelectorAll('aside a').forEach(link=>mark(link,link.hash==='#'+current.id));
+}
+function route(){
+  const target = document.getElementById(location.hash.slice(1)) || pages[0];
+  active = target.closest('section') || pages[0];
+  pages.forEach(p=>p.hidden=p!==active);
+  tabLinks.forEach(a=>mark(a,a.hash==='#'+active.id));
+  if(target===active) window.scrollTo(0,0);
+  else target.scrollIntoView({block:'start'});
+  progress();
+}
+route();
+window.addEventListener('hashchange',route);
+window.addEventListener('scroll',progress,{passive:true});
+document.getElementById('print').onclick=()=>window.print();
+const copy=document.getElementById('copy');
+copy.onclick=async ()=>{
+  const text=document.querySelector('blockquote');
+  let done=false;
+  try {await navigator.clipboard.writeText(text.innerText.trim());done=true}
+  catch {
+    const sel=window.getSelection();sel.selectAllChildren(text);
+    try {done=document.execCommand('copy')} catch {}
+    if(done) sel.removeAllRanges();
+  }
+  copy.textContent=done?'已复制':'已选中，请手动复制';
+  setTimeout(()=>copy.textContent='复制这段话',2300);
+};
+</script>
+</body>
+</html>

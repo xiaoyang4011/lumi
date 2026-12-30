@@ -1,0 +1,7 @@
+sherpa-onnx==2.0.4
+numpy==2.4.6
+markdown-it-py==4.4.0
+mdurl==0.1.2
+websockets==15.0.1
+cryptography==49.0.0
+pyinstaller==6.22.3

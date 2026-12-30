@@ -1,0 +1,8 @@
+<!-- API 31+ requires a non-null recognitionService attribute but ignores its value.
+     Do not register a system speech recognizer or delegate to Sony speech recognition. -->
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:sessionService="home.tvprobe.SessionService"
+    android:recognitionService="unused"
+    android:supportsAssist="true"
+    android:supportsLocalInteraction="false"
+    android:supportsLaunchVoiceAssistFromKeyguard="false"/>

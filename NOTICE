@@ -1,0 +1,10 @@
+Lumi
+Copyright 2026 Lumi contributors
+
+Lumi includes material from Lumi Remotes, copyright (c) 2026 Lumi Remotes
+contributors. The original MIT notice and permission terms are preserved in
+lumi-remotes/LICENSE. This includes the original profile tools, examples,
+contributor documentation, workflow and issue and pull request templates.
+
+Dependencies and speech models obtained during the build retain their
+respective licenses. They are not included in this source distribution.
