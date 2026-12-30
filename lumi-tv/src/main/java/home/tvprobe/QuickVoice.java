@@ -28,6 +28,7 @@ final class QuickVoice implements RemoteMic.Listener {
     private final Runnable tick=this::update;
     private Phase phase=Phase.SYNC;
     private long press,deadline;
+    private VoiceButton.Press claimed;
     private String target,thread="";
     private boolean routed,visible;
     private RemoteMic mic;
@@ -140,8 +141,9 @@ final class QuickVoice implements RemoteMic.Listener {
             return;
         }
         if (phase==Phase.SYNC && target!=null && BridgeProvider.connected()) {
-            press=BridgeProvider.claimButton();
-            if (press!=0) {
+            claimed=BridgeProvider.claimButton(false);
+            if (claimed!=null) {
+                press=claimed.time;
                 if (app.checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED) {
                     fail("请在 Lumi 中允许使用麦克风");return;
                 }
@@ -170,7 +172,7 @@ final class QuickVoice implements RemoteMic.Listener {
         phase=Phase.LISTEN;
         deadline=now()+121000;
         live("正在接通遥控器",thread);
-        mic=new RemoteMic(app,press,this);
+        mic=new RemoteMic(app,claimed,this);
         mic.start();
     }
     void micUnavailable() {

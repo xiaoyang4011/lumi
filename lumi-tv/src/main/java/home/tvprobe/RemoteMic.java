@@ -21,6 +21,7 @@ final class RemoteMic {
     private static final int ACQUIRE_MS = 3100;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final AudioManager manager;
+    private final RemoteProfile.Route route;
     private final long down;
     interface Listener {
         void finished(MicInput.Clip clip, String problem);
@@ -35,9 +36,10 @@ final class RemoteMic {
     int peak = AudioLevel.FLOOR;
     String error;
 
-    RemoteMic(Context context, long down, Listener listener) {
+    RemoteMic(Context context, VoiceButton.Press press, Listener listener) {
         manager = context.getSystemService(AudioManager.class);
-        this.down = down;
+        this.down = press.time;
+        this.route = press.profile.route;
         this.listener = listener;
     }
 
@@ -72,10 +74,10 @@ final class RemoteMic {
         sample = null;
     }
 
-    private static int id(AudioDeviceInfo d) {
+    private int id(AudioDeviceInfo d) {
         if (d == null) return 0;
-        if (d.isSource() && d.getType() == AudioDeviceInfo.TYPE_REMOTE_SUBMIX
-                && d.getAddress() != null && d.getAddress().contains("mixr:")) return d.getId();
+        if (route.accepts(d.isSource(), d.getType() == AudioDeviceInfo.TYPE_REMOTE_SUBMIX,
+                d.getAddress())) return d.getId();
         return -1;
     }
     private int port(AudioRecord input) {

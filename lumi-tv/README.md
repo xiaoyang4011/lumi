@@ -2,7 +2,11 @@
 
 索尼 BRAVIA 7 的遥控器语音助手。按住说话，松开发送。查看会话、接收完成提醒或打开 Mac 只读桌面都通过局域网加密直连。包名 `home.tvvoice`，构建 100，配套 Lumi Mac 1.0。
 
-[用户指南](docs/SETUP.md) · [Agent 接入手册](docs/AGENT.md) · [架构与隐私](docs/ARCHITECTURE.md) · [社区适配与实测](../lumi-remotes/README.md)
+[用户指南](docs/SETUP.md) · [Agent 接入手册](docs/AGENT.md) · [架构与隐私](docs/ARCHITECTURE.md)
+
+**适配测试分支**　[社区机型与实测指南](../lumi-remotes/README.md) · [提交配置](../CONTRIBUTING.md)
+
+本分支用于验证遥控器兼容性。与稳定版共用包名，请只在备用设备上测试。日常使用请选择 [main](https://github.com/xiaoyang4011/lumi/tree/main)。
 
 ## 安装和使用
 
@@ -15,9 +19,10 @@
 
 ## 构建
 
-使用 JDK 17、Android SDK Platform 34、Build-Tools 36.0.0、curl、OpenSSL 与 zip。在 macOS 默认 SDK 目录之外可设置 `ANDROID_HOME`。第一次构建会下载并验证 `dependencies.lock` 固定的 OkHttp、Okio、Kotlin 和注解库。
+在完整 Lumi 仓库中使用 Python 3.9+、JDK 17、Android SDK Platform 34、Build-Tools 36.0.0、curl、OpenSSL 与 zip。在 macOS 默认 SDK 目录之外可设置 `ANDROID_HOME`。第一次构建会下载并验证 `dependencies.lock` 固定的 OkHttp、Okio、Kotlin 和注解库。社区配置只从相邻的 `lumi-remotes/profiles` 编译。
 
 ```sh
+./test.sh
 ./build.sh
 (cd dist && shasum -a 256 -c Lumi-TV-1.0.0.apk.sha256)
 ```
@@ -28,6 +33,7 @@
 
 | 文件 | 职责 |
 | --- | --- |
+| `RemoteProfile`、`RemoteSetup`、`RemoteProbe`、`RemoteVoiceKey` | 机型与遥控器匹配、固件授权、前台按键检测和同一次按下与松手的校验 |
 | `DirectLink`、`LanSocket`、`PairActivity` | 发现、证书绑定、签名挑战、双端确认与重连 |
 | `VoiceKeyService`、`VoiceButton`、`RemoteMic`、`RoutePolicy` | 实体按键配对、稳定输入判定、松手收音与取消 |
 | `QuickVoice`、`VoiceActivity`、`ThreadUi`、`TaskNotice` | 语音自检、角落小窗、会话、确认和分页 |

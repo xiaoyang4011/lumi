@@ -35,6 +35,8 @@ public final class VoiceActivity extends Activity {
     private String voiceTarget="";
     private MicInput mic;
     private RemoteMic remote;
+    private RemoteProfile checkingProfile;
+    private RemoteProfile trial;
     private QuickVoice inFlight;
     private SpokenReply playback;
     private boolean fromVoice, awaitingKey, testing;
@@ -134,6 +136,8 @@ public final class VoiceActivity extends Activity {
     @Override protected void onPause() {
         resumed = false;
         testing=false;
+        checkingProfile=null;
+        trial=null;
         if (inFlight!=null) {inFlight.leavePage();inFlight=null;}
         if (screen!=null) screen.sphere.running(false);
         threads.pause();
@@ -189,7 +193,7 @@ public final class VoiceActivity extends Activity {
         else action.requestFocus();
         maybeStartVoice();
     }
-    private boolean permission() {
+    boolean permission() {
         return checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
     }
     private void openDesktop() {
@@ -212,7 +216,7 @@ public final class VoiceActivity extends Activity {
     private boolean ready() {
         return inFlight==null && (state == State.READY || state == State.ERROR || state == State.ANSWER);
     }
-    private boolean roleHeld() {
+    boolean roleHeld() {
         try { return getSystemService(RoleManager.class).isRoleHeld(RoleManager.ROLE_ASSISTANT); }
         catch (RuntimeException ignored) { return false; }
     }
@@ -231,8 +235,9 @@ public final class VoiceActivity extends Activity {
                     state==State.ANSWER?answerText.toString():"按住遥控器语音键，说一句话再松开";
             action.show(NONE,"");
             second.show(CLOSE,"结束自检");
+            String checkTitle=trial==null?"遥控器语音自检":"新遥控器试收音";
             screen.content("test/"+state,false,"",line,
-                    "遥控器语音自检   ·   仅在 Mac 转写，不发送到会话",state==State.ERROR,false);
+                    checkTitle+"   ·   仅在 Mac 转写，不发送到会话",state==State.ERROR,false);
             screen.sphere.setScene(talking?HEAR:waiting?THINK:REST,false,false,
                     remote==null?0:AudioLevel.percent(remote.db));
             screen.controls(false,false,false);
@@ -364,12 +369,17 @@ public final class VoiceActivity extends Activity {
         remote = null;
         voicePress=0;
     }
-    void microphoneCheck() {
+    boolean checkingRemote() { return testing && resumed && hasWindowFocus() && !threads.blocking(); }
+    RemoteProfile trialRemote() { return testing?trial:null; }
+    void microphoneCheck() { microphoneCheck(null); }
+    void microphoneCheck(RemoteProfile trial) {
         if (!ready() || !DirectLink.online()) { threads.tell("请先直连 Mac"); return; }
         if (!VoiceKeyService.enabled() || !roleHeld()) {threads.tell("请先开启默认助手和语音键优先");return;}
         if (!permission()) { requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},MIC);return; }
         if (threads.pending() || threads.busy()) {threads.tell("当前会话有任务，请稍后再试");return;}
         silence();
+        checkingProfile=null;
+        this.trial=trial;
         testing=true;
         clear();
     }
@@ -378,6 +388,8 @@ public final class VoiceActivity extends Activity {
         main.removeCallbacks(checkVoice);
         abortRemote();
         testing=false;
+        checkingProfile=null;
+        trial=null;
         clear();
     }
     void connectionLost() {
@@ -435,8 +447,8 @@ public final class VoiceActivity extends Activity {
             main.postDelayed(checkVoice, 50);
             return;
         }
-        long press=BridgeProvider.claimButton();
-        if (press==0) {main.postDelayed(checkVoice,50);return;}
+        VoiceButton.Press press=BridgeProvider.claimButton(testing);
+        if (press==null) {main.postDelayed(checkVoice,50);return;}
         awaitingKey = false;
         if (!permission()) {
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, MIC);
@@ -451,7 +463,8 @@ public final class VoiceActivity extends Activity {
         silence();
         mic.leave();
         fromVoice = true;
-        voicePress=press;
+        voicePress=press.time;
+        checkingProfile=press.selfCheck?press.profile:null;
         id = BridgeProvider.uuid();
         question = text = "";
         remote = new RemoteMic(this,press,new RemoteMic.Listener() {
@@ -461,7 +474,7 @@ public final class VoiceActivity extends Activity {
                 lastEnd = SystemClock.elapsedRealtime();
                 if (clip == null) { fail(problem); return; }
                 transition(State.TRANSCRIBING, 45);
-                BridgeProvider.submit(testing?"micTest":"audio", id, clip);
+                BridgeProvider.submit(press.selfCheck?"micTest":"audio", id, clip);
             }
         });
         transition(State.RECORDING, 0);
@@ -501,6 +514,19 @@ public final class VoiceActivity extends Activity {
             if (kind.equals("micCheck")) {
                 answerText=value;
                 transition(State.ANSWER,0);
+                RemoteProfile checked=checkingProfile;
+                if (checked!=null && !checked.trialOnly() && !value.trim().isEmpty() &&
+                        !RemoteSetup.allowed(this,checked,false)) {
+                    threads.panel("遥控器自检   ·   "+checked.id,"确认是遥控器收到了这句话吗？",
+                            value+"\n\n确认后，日常使用时松开语音键将直接发送到当前会话。可在「遥控器兼容性」中关闭。",
+                            "暂不开启",null,"确认并启用",()->{
+                                if (resumed && testing && checkingProfile==checked && state==State.ANSWER) {
+                                    RemoteSetup.enable(this,checked);
+                                    stopCheck();
+                                    threads.tell("已启用该遥控器");
+                                }
+                            },false);
+                }
             } else if (kind.equals("error")) fail(value);
             return;
         }
@@ -609,7 +635,7 @@ public final class VoiceActivity extends Activity {
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int code = e.getKeyCode();
         // The system assistant launch can synthesize a key-up while the user is
-        // still speaking. Only the paired Sony button stream can end a press.
+        // still speaking. Only the paired physical button stream can end a press.
         if (code != KeyEvent.KEYCODE_DPAD_CENTER && code != KeyEvent.KEYCODE_ENTER &&
                 code != KeyEvent.KEYCODE_NUMPAD_ENTER) return super.dispatchKeyEvent(e);
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
@@ -641,7 +667,7 @@ public final class VoiceActivity extends Activity {
         if (!ready()) return;
         if (roleHeld()) { defaults(); return; }
         threads.panel("默认助手","使用原装遥控器语音键",
-            "选择 "+getString(R.string.app_name)+" 后，原来的语音搜索可能会改变。可在系统的默认应用设置中恢复索尼助手。",
+            "选择 "+getString(R.string.app_name)+" 后，原来的语音搜索可能会改变。可在系统的默认应用设置中恢复原助手。",
             "暂不更换",null,"打开系统选择",()->{
                 RoleManager rm=getSystemService(RoleManager.class);
                 try {

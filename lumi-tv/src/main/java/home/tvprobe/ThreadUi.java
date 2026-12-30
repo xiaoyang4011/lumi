@@ -279,7 +279,8 @@ final class ThreadUi {
         c.text(heading,29,17,458,39,22,INK,true);
         int count=names.length,h=Math.min(6,count)*51;
         ScrollView pane=c.put(new ScrollView(activity),12,67,496,h);
-        pane.setClipToPadding(false);
+        // The parent Stage lets focused pills grow. Keep scrolled rows below the fixed title.
+        pane.setClipBounds(new android.graphics.Rect(0,0,px(c.u,496),px(c.u,h)));
         pane.setVerticalScrollBarEnabled(count>6);
         Stage list=new Stage(activity,c.u);
         pane.addView(list,new FrameLayout.LayoutParams(-1,px(c.u,51*count)));
@@ -325,8 +326,8 @@ final class ThreadUi {
         String[] names={"连接 Mac 与更新","遥控器语音自检",enabled?"关闭会话提醒":"开启会话提醒",allowed?"悬浮窗权限  ·  已开启":"悬浮窗权限  ·  去授权",
             "试显示 10 秒提醒",spoken?"朗读回答  ·  已开启":"朗读回答  ·  已关闭",
             "选择普通麦克风","默认助手设置",VoiceKeyService.enabled()?"语音键优先  ·  已开启":"语音键优先  ·  去开启",
-            selected()?"在 Mac 打开此会话":"清空临时对话"};
-        options("提醒与设置",names,new Symbol[]{SCREEN,MIC,BELL,SCREEN,CLOCK,PLAY,MIC,SETTINGS,MIC,selected()?ARROW:TRASH},
+            selected()?"在 Mac 打开此会话":"清空临时对话","遥控器兼容性"};
+        options("提醒与设置",names,new Symbol[]{SCREEN,MIC,BELL,SCREEN,CLOCK,PLAY,MIC,SETTINGS,MIC,selected()?ARROW:TRASH,INFO},
             i->{
                 if (i==0) {activity.startActivity(new Intent(activity,PairActivity.class));return;}
                 if (i==1) {activity.microphoneCheck();return;}
@@ -348,8 +349,30 @@ final class ThreadUi {
                     case 5: activity.chooseRole();break;
                     case 6: voicePriority();break;
                     case 7: if (selected()) send("onMac",0,"",""); else activity.resetTemporary();break;
+                    case 8: remoteInfo();break;
                 }
             });
+    }
+    private void remoteInfo() {
+        Stage c=card();
+        c.text("遥控器兼容性",30,16,560,40,22,INK,true);
+        c.text(RemoteProbe.tv(),30,56,560,30,15,MID,false);
+        c.text((activity.roleHeld()?"✓":"○")+" 默认助手      "+(VoiceKeyService.enabled()?"✓":"○")+
+                " 语音键优先      "+(activity.permission()?"✓":"○")+" 麦克风      "+
+                (Settings.canDrawOverlays(activity)?"✓":"○")+" 悬浮窗",30,92,560,32,15,MID,false);
+        c.put(new View(activity),30,137,560,1).setBackgroundColor(FAINT);
+        TextView status=c.text(VoiceKeyService.enabled()?"按住语音键两秒再松开，请勿说话":"请先在设置中开启「语音键优先」",
+                30,151,560,34,18,INK,true);
+        TextView hardware=c.text("这里只检测按键。Lumi 不录音，不保存或上传按键信息。",30,190,560,60,15,MID,false);
+        hardware.setMaxLines(2);
+        TextView result=c.text("如果没有反应，系统可能未向 Lumi 提供语音键事件",30,251,560,32,15,BLUE,false);
+        RemoteProbe probe=new RemoteProbe(status,hardware,result);
+        Pill back=c.button(NONE,"返回",28,306,108,43,this::closeDialog);
+        c.button(NONE,"清除社区授权",153,306,185,43,()->panel("遥控器兼容性","清除所有社区遥控器授权？",
+                "重新使用社区配置时需要再次自检。索尼内置配置、系统权限与 Mac 配对均保留。",
+                "取消",null,"清除授权",()->{ RemoteSetup.reset(activity);tell("社区授权已清除"); },false));
+        c.button(MIC,"语音自检",370,306,220,43,()->{closeDialog();activity.microphoneCheck(probe.trial());});
+        present(c,620,375,back);
     }
     private void voicePriority() {
         boolean active=VoiceKeyService.enabled();

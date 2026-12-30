@@ -18,7 +18,9 @@ final class BridgeProvider {
     private static QuickVoice quick;
     private static final VoiceButton voiceButton=new VoiceButton();
     private static long buttonStream;
-    static long claimButton() { return voiceButton.claim(SystemClock.uptimeMillis()); }
+    static boolean checkingRemote() { return foreground!=null && foreground.checkingRemote(); }
+    static RemoteProfile trialRemote() { return foreground==null?null:foreground.trialRemote(); }
+    static VoiceButton.Press claimButton(boolean check) { return voiceButton.claim(SystemClock.uptimeMillis(),check); }
     private static String session = "";
     private static Packet pending;
     private static boolean sessionChanged;
@@ -67,8 +69,8 @@ final class BridgeProvider {
         if (foreground!=null) foreground.buttonLost();
         if (quick!=null) quick.buttonLost();
     }
-    static void nativeEdge(boolean down,long stamp) {
-        long hit=voiceButton.edge(buttonStream,down,stamp,SystemClock.uptimeMillis());
+    static void nativeEdge(boolean down,long stamp,RemoteProfile profile,boolean check) {
+        long hit=voiceButton.edge(buttonStream,down,stamp,SystemClock.uptimeMillis(),profile,check);
         if (foreground!=null && hit!=0) foreground.buttonEdge(hit,stamp);
         if (quick!=null && hit!=0) quick.buttonEdge(hit,stamp);
     }

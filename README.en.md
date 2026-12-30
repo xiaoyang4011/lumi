@@ -21,6 +21,8 @@ Hold the voice button while watching a show. When the corner card says **正在�
 
 **Network and language.** Keep both devices on the same trusted local network and keep the Mac awake. Once paired, Lumi uses an encrypted direct connection. You can turn off wireless ADB for everyday use. Lumi 1.0 uses a Chinese interface and Chinese speech recognition. This guide includes the exact labels you will see.
 
+> **Remote compatibility test branch.** This APK shares the stable package name. Use [main](https://github.com/xiaoyang4011/lumi) for everyday use and keep your original installation.
+
 <a id="pair"></a>
 ## Install and pair
 

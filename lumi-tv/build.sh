@@ -6,7 +6,7 @@ if [[ -x /usr/libexec/java_home ]]; then export JAVA_HOME="$(/usr/libexec/java_h
 export PATH="${JAVA_HOME:?Set JAVA_HOME to JDK 17}/bin:$PATH"
 bt="$sdk/build-tools/${BUILD_TOOLS:-36.0.0}"
 android="$sdk/platforms/android-34/android.jar"
-out="$PWD/dist"
+out="${LUMI_TV_OUT:-$PWD/dist}"
 mkdir -p build/lib "$out"
 libs=()
 while read -r hash coord; do
@@ -21,6 +21,7 @@ done < dependencies.lock
 classpath="$(IFS=:; echo "${libs[*]}")"
 work="$(mktemp -d "$PWD/build/apk.XXXXXX")"
 mkdir -p "$work/classes" "$work/dex"
+python3 tools/compile_remotes.py "$work/BundledRemotes.java"
 apk="$out/Lumi-TV-1.0.0.apk"
 # Existing deployments must use the original key. Never create a replacement
 # at a user-specified keystore path or embed a signing password in the script.
@@ -53,7 +54,7 @@ if [[ -n "$password_file" ]]; then sign_args+=(--ks-pass "file:$password_file");
 "$bt/aapt2" link -I "$android" --manifest src/main/AndroidManifest.xml --java "$work/gen" \
     -o "$work/app.apk" "$work/res.zip"
 javac -encoding UTF-8 --release 8 -classpath "$android:$classpath" -d "$work/classes" \
-    "$work/gen/home/tvvoice/R.java" src/main/java/home/tvprobe/*.java
+    "$work/gen/home/tvvoice/R.java" "$work/BundledRemotes.java" src/main/java/home/tvprobe/*.java
 jar cf "$work/code.jar" -C "$work/classes" .
 "$bt/d8" --min-api 31 --lib "$android" --output "$work/dex" "$work/code.jar" "${libs[@]}"
 (cd "$work/dex" && zip -q -0 "$work/app.apk" classes.dex)
