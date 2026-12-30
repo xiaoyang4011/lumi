@@ -1,0 +1,27 @@
+name: Remote profiles
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  profiles:
+    name: Profile checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check hardware identities and contribution scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 check.py ${BASE:+--base "$BASE"}
+      - name: Run offline tests
+        run: python3 test_check.py

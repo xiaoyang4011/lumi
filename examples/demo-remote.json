@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "demo-remote",
+  "tv": {
+    "manufacturer": "Example",
+    "model": "Demo TV",
+    "sdk": 34
+  },
+  "remote": {
+    "name": "Demo Voice Remote",
+    "vendorId": 4660,
+    "productId": 22136,
+    "scanCode": 582,
+    "keyCode": 231
+  },
+  "audio": "remote-submix-mixr"
+}
