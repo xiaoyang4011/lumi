@@ -9,6 +9,10 @@
   <a href="README.md">简体中文</a> · <strong>English</strong>
 </p>
 
+https://github.com/user-attachments/assets/adc704bb-5ddc-42df-9f70-8584279b8a1a
+
+**[▶ A weekend with Lumi](https://github.com/user-attachments/assets/adc704bb-5ddc-42df-9f70-8584279b8a1a)** · 24 seconds, with fictional conversations and sample data.
+
 Hold the voice button while watching a show. When the corner card says **正在听** (Listening), speak and release to send. The card closes when your Mac acknowledges the message. It returns when the task finishes, fails, or needs your approval. Press **OK** to open the conversation or keep watching and let the card disappear after **10 seconds**.
 
 | What you have | Where to start |

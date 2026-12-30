@@ -9,6 +9,10 @@
   <strong>简体中文</strong> · <a href="README.en.md">English</a>
 </p>
 
+https://github.com/user-attachments/assets/adc704bb-5ddc-42df-9f70-8584279b8a1a
+
+**[▶ 轻松的周末](https://github.com/user-attachments/assets/adc704bb-5ddc-42df-9f70-8584279b8a1a)** · 24 秒，演示中的会话和数据均为虚构。
+
 看剧时，按住语音键，等右上角出现「正在听」再说话。松手后，Mac 收到消息，小窗就收起。任务完成、失败或需要你确认时，Lumi 再显示摘要。按 **确定** 进入会话，继续看剧则 **10 秒后自动收起**。
 
 | 你现在手上有 | 从这里开始 |
